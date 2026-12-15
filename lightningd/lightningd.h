@@ -283,6 +283,10 @@ struct lightningd {
 	/* If they force db upgrade on or off this is set. */
 	bool *db_upgrade_ok;
 
+	/* --dangerous-allow-rune-exec: can runes authorize commands which
+	 * execute programs (e.g. `plugin start`)? */
+	bool rune_allow_exec;
+
 	/* Indexes used by all the wait infra */
 	struct indexes indexes[NUM_WAIT_SUBSYSTEM];
 

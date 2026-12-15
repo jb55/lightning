@@ -6928,7 +6928,9 @@
         "",
         "If successful, the rune \"usage\" counter (used for ratelimiting) is incremented.",
         "",
-        "See lightning-createrune(7) for the fields in the rune which are checked."
+        "See lightning-createrune(7) for the fields in the rune which are checked.",
+        "",
+        "Whatever the rune's restrictions say, it never authorizes *method* `plugin`, `reckless` or `clnrest-register-path` (commands which can execute programs on this node) unless lightningd was started with `dangerous-allow-rune-exec`."
       ],
       "request": {
         "required": [
@@ -7368,7 +7370,9 @@
       "rpc": "commando",
       "title": "Command to Send a Command to a Remote Peer",
       "description": [
-        "The **commando** RPC command is a homage to bad 80s movies. It also sends a directly-connected *peer_id* a custom message, containing a request to run *method* (with an optional dictionary of *params*); generally the peer will only allow you to run a command if it has provided you with a *rune* which allows it."
+        "The **commando** RPC command is a homage to bad 80s movies. It also sends a directly-connected *peer_id* a custom message, containing a request to run *method* (with an optional dictionary of *params*); generally the peer will only allow you to run a command if it has provided you with a *rune* which allows it.",
+        "",
+        "The peer checks the *rune* with lightning-checkrune(7): unless it was started with `dangerous-allow-rune-exec`, it will refuse commands which can execute programs (such as `plugin`) whatever the rune allows."
       ],
       "request": {
         "required": [
@@ -21731,6 +21735,29 @@
                     "type": "boolean",
                     "description": [
                       "Field from config or cmdline, or default."
+                    ]
+                  },
+                  "source": {
+                    "type": "string",
+                    "description": [
+                      "Source of configuration setting."
+                    ]
+                  }
+                }
+              },
+              "dangerous-allow-rune-exec": {
+                "type": "object",
+                "added": "v26.12",
+                "additionalProperties": false,
+                "required": [
+                  "set",
+                  "source"
+                ],
+                "properties": {
+                  "set": {
+                    "type": "boolean",
+                    "description": [
+                      "`true` if set in config or cmdline."
                     ]
                   },
                   "source": {

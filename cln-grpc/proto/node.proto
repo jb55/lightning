@@ -3333,6 +3333,7 @@ message ListconfigsConfigs {
 	optional ListconfigsConfigsMinemergencymsat min_emergency_msat = 82;
 	optional ListconfigsConfigsPaymentfrontingnode payment_fronting_node = 83;
 	optional ListconfigsConfigsRecover recover = 84;
+	optional ListconfigsConfigsDangerousallowruneexec dangerous_allow_rune_exec = 85;
 	reserved 23, 24, 65, 72, 73;
 	reserved "accept_htlc_tlv_types", "add_source", "disable_source", "experimental_offers", "experimental_onion_messages";
 }
@@ -3455,6 +3456,11 @@ message ListconfigsConfigsCurrencyratedisablesource {
 }
 
 message ListconfigsConfigsDaemon {
+	bool set = 1;
+	string source = 2;
+}
+
+message ListconfigsConfigsDangerousallowruneexec {
 	bool set = 1;
 	string source = 2;
 }

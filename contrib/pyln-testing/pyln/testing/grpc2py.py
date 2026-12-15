@@ -2349,6 +2349,13 @@ def listconfigs_configs_daemon2py(m):
     })
 
 
+def listconfigs_configs_dangerous_allow_rune_exec2py(m):
+    return remove_default({
+        "set": m.set,  # PrimitiveField in generate_composite
+        "source": m.source,  # PrimitiveField in generate_composite
+    })
+
+
 def listconfigs_configs_database_upgrade2py(m):
     return remove_default({
         "source": m.source,  # PrimitiveField in generate_composite

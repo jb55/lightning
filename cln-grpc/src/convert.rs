@@ -3258,6 +3258,16 @@ impl From<responses::ListconfigsConfigsDaemon> for pb::ListconfigsConfigsDaemon 
 }
 
 #[allow(unused_variables)]
+impl From<responses::ListconfigsConfigsDangerousallowruneexec> for pb::ListconfigsConfigsDangerousallowruneexec {
+    fn from(c: responses::ListconfigsConfigsDangerousallowruneexec) -> Self {
+        Self {
+            set: c.set, // Rule #2 for type boolean
+            source: c.source, // Rule #2 for type string
+        }
+    }
+}
+
+#[allow(unused_variables)]
 impl From<responses::ListconfigsConfigsDatabaseupgrade> for pb::ListconfigsConfigsDatabaseupgrade {
     fn from(c: responses::ListconfigsConfigsDatabaseupgrade) -> Self {
         Self {
@@ -3882,6 +3892,7 @@ impl From<responses::ListconfigsConfigs> for pb::ListconfigsConfigs {
             currencyrate_add_source: c.currencyrate_add_source.map(|v| v.into()),
             currencyrate_disable_source: c.currencyrate_disable_source.map(|v| v.into()),
             daemon: c.daemon.map(|v| v.into()),
+            dangerous_allow_rune_exec: c.dangerous_allow_rune_exec.map(|v| v.into()),
             database_upgrade: c.database_upgrade.map(|v| v.into()),
             developer: c.developer.map(|v| v.into()),
             disable_dns: c.disable_dns.map(|v| v.into()),

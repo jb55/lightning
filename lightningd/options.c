@@ -1717,6 +1717,11 @@ static void register_opts(struct lightningd *ld)
 		       opt_set_db_upgrade, NULL,
 		       ld,
 		       "Set to true to allow database upgrades even on non-final releases (WARNING: you won't be able to downgrade!)");
+	/* Deliberately not OPT_DYNAMIC: a rune must never be able to
+	 * setconfig its way around this. */
+	clnopt_noarg("--dangerous-allow-rune-exec", OPT_SHOWBOOL,
+		     opt_set_bool, &ld->rune_allow_exec,
+		     "Allow runes (e.g. via commando or clnrest) to call commands which execute programs, such as `plugin` (WARNING: anyone holding such a rune can run code as this node's user!)");
 	clnopt_witharg("--i-promise-to-fix-broken-api-user",
 		       OPT_EARLY|OPT_MULTI,
 		       opt_add_api_beg, NULL,

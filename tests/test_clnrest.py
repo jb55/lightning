@@ -166,6 +166,21 @@ def test_list_methods(node_factory):
     assert response.text.find('getinfo') > 0
 
 
+def test_rune_exec_gate(node_factory):
+    """Runes can't run programs over REST unless the node opted in."""
+    l1, base_url, ca_cert = start_node_with_clnrest(node_factory)
+    http_session = http_session_with_retry()
+
+    rune = l1.rpc.createrune(restrictions=[["method=plugin", "method=clnrest-register-path"]])['rune']
+    for method, params in (('plugin', {'subcommand': 'start', 'plugin': '/bin/true'}),
+                           ('clnrest-register-path', {'path': '/v1/foo', 'rpc_method': 'getinfo'})):
+        response = http_session.post(base_url + '/v1/' + method, headers={'Rune': rune},
+                                     data=params, verify=ca_cert)
+        assert response.status_code == 401
+        assert response.json()['code'] == 1502
+        assert response.json()['message'] == f'Not permitted: `{method}` cannot be called using a rune unless lightningd is started with --dangerous-allow-rune-exec'
+
+
 def test_unknown_method(node_factory):
     """Test GET request error on `/v1/unknown-get` end point with default values for options."""
     # start a node with clnrest

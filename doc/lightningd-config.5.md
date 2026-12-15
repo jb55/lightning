@@ -83,6 +83,16 @@ re-enable it.  Unless we've made a horrible mistake it's probably time
 to complain or fix to whatever is using the old API.  It can be
 specified multiple times for different features.
 
+* **dangerous-allow-rune-exec**
+
+  By default, a rune (e.g. presented over commando(7) or clnrest) can
+never authorize commands which execute programs on this node, whatever
+its restrictions say: `plugin` (all subcommands), `reckless`, and
+`clnrest-register-path` (which can expose any command without a rune).
+Set this to allow such runes.  WARNING: anyone holding a rune which
+allows these commands can then run arbitrary code as this node's user.
+This cannot be changed with setconfig(7).
+
 ### Whitespace Handling
 
 Because it's a common error, we automatically trim whitespace from the

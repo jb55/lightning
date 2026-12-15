@@ -1014,6 +1014,29 @@ static const char *canonical_method(const char *method)
 	return method;
 }
 
+/* Commands which let a rune holder run arbitrary programs on this node (or
+ * get around rune checks entirely), so a rune can only authorize them if the
+ * node operator passed --dangerous-allow-rune-exec. */
+static const char *exec_methods[] = {
+	/* start, startdir and rescan execute programs. */
+	"plugin",
+	/* recklessrpc: fetches, builds and enables plugins from a source. */
+	"reckless",
+	/* clnrest: maps any method to a path which may not need a rune. */
+	"clnrest-register-path",
+};
+
+static bool is_exec_method(const char *method)
+{
+	if (!method)
+		return false;
+	for (size_t i = 0; i < ARRAY_SIZE(exec_methods); i++) {
+		if (streq(method, exec_methods[i]))
+			return true;
+	}
+	return false;
+}
+
 static struct command_result *json_checkrune(struct command *cmd,
 						 const char *buffer,
 						 const jsmntok_t *obj UNNEEDED,
@@ -1068,6 +1091,13 @@ static struct command_result *json_checkrune(struct command *cmd,
 			err = tal_strcat(tmpctx, "invoice parameter ", err + strlen("pinv"));
 		return command_fail(cmd, RUNE_NOT_PERMITTED, "Not permitted: %s", err);
 	}
+
+	if (!cmd->ld->rune_allow_exec && is_exec_method(cinfo.method))
+		return command_fail(cmd, RUNE_NOT_PERMITTED,
+				    "Not permitted: `%s` cannot be called using a rune"
+				    " unless lightningd is started with"
+				    " --dangerous-allow-rune-exec",
+				    cinfo.method);
 
 	if (tal_count(ras->rune->restrs) > 1
 	    && relists_runes(buffer, method, methodparams))

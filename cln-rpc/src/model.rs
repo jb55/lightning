@@ -11197,6 +11197,12 @@ pub mod responses {
 	}
 
 	#[derive(Clone, Debug, Deserialize, Serialize)]
+	pub struct ListconfigsConfigsDangerousallowruneexec {
+	    pub set: bool,
+	    pub source: String,
+	}
+
+	#[derive(Clone, Debug, Deserialize, Serialize)]
 	pub struct ListconfigsConfigsDatabaseupgrade {
 	    pub source: String,
 	    pub value_bool: bool,
@@ -11644,6 +11650,9 @@ pub mod responses {
 	    #[serde(rename = "currencyrate-disable-source")]
 	    #[serde(skip_serializing_if = "Option::is_none")]
 	    pub currencyrate_disable_source: Option<ListconfigsConfigsCurrencyratedisablesource>,
+	    #[serde(rename = "dangerous-allow-rune-exec")]
+	    #[serde(skip_serializing_if = "Option::is_none")]
+	    pub dangerous_allow_rune_exec: Option<ListconfigsConfigsDangerousallowruneexec>,
 	    #[serde(rename = "database-upgrade")]
 	    #[serde(skip_serializing_if = "Option::is_none")]
 	    pub database_upgrade: Option<ListconfigsConfigsDatabaseupgrade>,

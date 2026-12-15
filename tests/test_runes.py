@@ -1001,3 +1001,51 @@ def test_blacklistrune_out_of_range(node_factory):
                          rune=rune['rune'],
                          method='getinfo')
     assert exc_info.value.error['code'] == 0x5df
+
+
+def test_checkrune_exec_gate(node_factory):
+    """Runes can't authorize commands which execute programs unless the
+    node was started with dangerous-allow-rune-exec"""
+    l1, l2 = node_factory.get_nodes(2, opts=[{}, {'dangerous-allow-rune-exec': None}])
+
+    for n in (l1, l2):
+        n.rune_unrestricted = n.rpc.createrune()['rune']
+        n.rune_plugin = n.rpc.createrune(restrictions=[['method=plugin']])['rune']
+
+    calls = (('plugin', {'subcommand': 'list'}),
+             ('plugin', ['start', '/bin/true']),
+             ('reckless', {'command': 'install', 'target_1': 'foo'}),
+             ('clnrest-register-path', {'path': '/foo', 'rpc_method': 'getinfo'}))
+
+    for method, params in calls:
+        for rune in (l1.rune_unrestricted, l1.rune_plugin):
+            if rune == l1.rune_plugin and method != 'plugin':
+                continue
+            with pytest.raises(RpcError, match=r'Not permitted: `{}` cannot be called using a rune unless lightningd is started with --dangerous-allow-rune-exec'.format(method)) as exc_info:
+                l1.rpc.checkrune(nodeid=l2.info['id'], rune=rune,
+                                 method=method, params=params)
+            assert exc_info.value.error['code'] == 0x5de
+
+        # The opted-in node allows them.
+        for rune in (l2.rune_unrestricted, l2.rune_plugin):
+            if rune == l2.rune_plugin and method != 'plugin':
+                continue
+            assert l2.rpc.checkrune(nodeid=l1.info['id'], rune=rune,
+                                    method=method, params=params)['valid'] is True
+
+    # Other commands are unaffected.
+    assert l1.rpc.checkrune(nodeid=l2.info['id'], rune=l1.rune_unrestricted,
+                            method='getinfo')['valid'] is True
+
+    # The rune's own restrictions are still checked first.
+    with pytest.raises(RpcError, match='Not permitted: method is not equal to plugin'):
+        l2.rpc.checkrune(nodeid=l1.info['id'], rune=l2.rune_plugin,
+                         method='getinfo')
+
+    assert l1.rpc.listconfigs('dangerous-allow-rune-exec')['configs']['dangerous-allow-rune-exec']['set'] is False
+    assert l2.rpc.listconfigs('dangerous-allow-rune-exec')['configs']['dangerous-allow-rune-exec']['set'] is True
+
+    # A rune can never turn this on for itself.
+    with pytest.raises(RpcError, match='Not a dynamic config option'):
+        l1.rpc.setconfig('dangerous-allow-rune-exec')
+

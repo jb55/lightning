@@ -3675,6 +3675,55 @@ def test_commando(node_factory, executor):
 
 @pytest.mark.slow_test
 @pytest.mark.xdist_group("heavy")
+def test_commando_exec_gate(node_factory):
+    """An unrestricted rune over commando must not be able to run programs
+    via `plugin start` unless the node opted in"""
+    l1, l2 = node_factory.line_graph(2, fundchannel=False,
+                                     opts={})
+
+    # Not a real plugin: just proves whether it was executed.
+    marker = os.path.join(l1.daemon.lightning_dir, 'executed')
+    script = os.path.join(l1.daemon.lightning_dir, 'not-a-plugin.sh')
+    with open(script, 'w') as f:
+        f.write('#! /bin/sh\ntouch {}\n'.format(marker))
+    os.chmod(script, os.stat(script).st_mode | stat.S_IEXEC)
+
+    rune = l1.rpc.createrune()['rune']
+    for params in ({'subcommand': 'start', 'plugin': script},
+                   ['start', script],
+                   ['startdir', l1.daemon.lightning_dir],
+                   ['list']):
+        with pytest.raises(RpcError, match='Not permitted: `plugin` cannot be called using a rune unless lightningd is started with --dangerous-allow-rune-exec') as exc_info:
+            l2.rpc.call(method='commando',
+                        payload={'peer_id': l1.info['id'],
+                                 'rune': rune,
+                                 'method': 'plugin',
+                                 'params': params})
+        assert exc_info.value.error['code'] == 0x4c51
+    assert not os.path.exists(marker)
+
+    # Other commands still work with the same rune.
+    res = l2.rpc.call(method='commando',
+                      payload={'peer_id': l1.info['id'],
+                               'rune': rune,
+                               'method': 'getinfo'})
+    assert res['id'] == l1.info['id']
+
+    # Once the operator opts in, the rune can run programs.
+    l1.stop()
+    l1.daemon.opts['dangerous-allow-rune-exec'] = None
+    l1.start()
+    l2.rpc.connect(l1.info['id'], 'localhost', l1.port)
+    with pytest.raises(RpcError):
+        # It's not a real plugin, so this fails, but only after running it.
+        l2.rpc.call(method='commando',
+                    payload={'peer_id': l1.info['id'],
+                             'rune': rune,
+                             'method': 'plugin',
+                             'params': {'subcommand': 'start', 'plugin': script}})
+    wait_for(lambda: os.path.exists(marker))
+
+
 def test_commando_stress(node_factory, executor):
     """Stress test to slam commando with many large queries"""
     nodes = node_factory.get_nodes(5, opts=[{'broken_log': 'Throttling incoming peer'}, {}, {}, {}, {}])
