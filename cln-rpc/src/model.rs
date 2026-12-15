@@ -11203,6 +11203,12 @@ pub mod responses {
 	}
 
 	#[derive(Clone, Debug, Deserialize, Serialize)]
+	pub struct ListconfigsConfigsDangerousallowunrestrictedrune {
+	    pub source: String,
+	    pub value_bool: bool,
+	}
+
+	#[derive(Clone, Debug, Deserialize, Serialize)]
 	pub struct ListconfigsConfigsDatabaseupgrade {
 	    pub source: String,
 	    pub value_bool: bool,
@@ -11653,6 +11659,9 @@ pub mod responses {
 	    #[serde(rename = "dangerous-allow-rune-exec")]
 	    #[serde(skip_serializing_if = "Option::is_none")]
 	    pub dangerous_allow_rune_exec: Option<ListconfigsConfigsDangerousallowruneexec>,
+	    #[serde(rename = "dangerous-allow-unrestricted-rune")]
+	    #[serde(skip_serializing_if = "Option::is_none")]
+	    pub dangerous_allow_unrestricted_rune: Option<ListconfigsConfigsDangerousallowunrestrictedrune>,
 	    #[serde(rename = "database-upgrade")]
 	    #[serde(skip_serializing_if = "Option::is_none")]
 	    pub database_upgrade: Option<ListconfigsConfigsDatabaseupgrade>,

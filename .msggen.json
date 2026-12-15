@@ -2660,6 +2660,7 @@
             "ListConfigs.configs.currencyrate-disable-source": 75,
             "ListConfigs.configs.daemon": 18,
             "ListConfigs.configs.dangerous-allow-rune-exec": 85,
+            "ListConfigs.configs.dangerous-allow-unrestricted-rune": 86,
             "ListConfigs.configs.database-upgrade": 28,
             "ListConfigs.configs.developer": 2,
             "ListConfigs.configs.disable-dns": 53,
@@ -2823,6 +2824,10 @@
         "ListconfigsConfigsDangerous-allow-rune-exec": {
             "ListConfigs.configs.dangerous-allow-rune-exec.set": 1,
             "ListConfigs.configs.dangerous-allow-rune-exec.source": 2
+        },
+        "ListconfigsConfigsDangerous-allow-unrestricted-rune": {
+            "ListConfigs.configs.dangerous-allow-unrestricted-rune.source": 1,
+            "ListConfigs.configs.dangerous-allow-unrestricted-rune.value_bool": 2
         },
         "ListconfigsConfigsDatabase-upgrade": {
             "ListConfigs.configs.database-upgrade.source": 2,
@@ -6815,6 +6820,7 @@
             "83": "optional message",
             "84": "optional message",
             "85": "optional message",
+            "86": "optional message",
             "9": "optional message"
         },
         "ListconfigsConfigsAccepthtlctlvtype": {
@@ -6910,6 +6916,10 @@
         "ListconfigsConfigsDangerousallowruneexec": {
             "1": "plain bool",
             "2": "plain string"
+        },
+        "ListconfigsConfigsDangerousallowunrestrictedrune": {
+            "1": "plain string",
+            "2": "plain bool"
         },
         "ListconfigsConfigsDatabaseupgrade": {
             "1": "plain bool",
@@ -14298,6 +14308,18 @@
             "deprecated": null
         },
         "ListConfigs.configs.dangerous-allow-rune-exec.source": {
+            "added": "v26.12",
+            "deprecated": null
+        },
+        "ListConfigs.configs.dangerous-allow-unrestricted-rune": {
+            "added": "v26.12",
+            "deprecated": null
+        },
+        "ListConfigs.configs.dangerous-allow-unrestricted-rune.source": {
+            "added": "v26.12",
+            "deprecated": null
+        },
+        "ListConfigs.configs.dangerous-allow-unrestricted-rune.value_bool": {
             "added": "v26.12",
             "deprecated": null
         },

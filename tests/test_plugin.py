@@ -3679,7 +3679,7 @@ def test_commando_exec_gate(node_factory):
     """An unrestricted rune over commando must not be able to run programs
     via `plugin start` unless the node opted in"""
     l1, l2 = node_factory.line_graph(2, fundchannel=False,
-                                     opts={})
+                                     opts=[{'dangerous-allow-unrestricted-rune': True}, {}])
 
     # Not a real plugin: just proves whether it was executed.
     marker = os.path.join(l1.daemon.lightning_dir, 'executed')

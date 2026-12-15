@@ -3334,6 +3334,7 @@ message ListconfigsConfigs {
 	optional ListconfigsConfigsPaymentfrontingnode payment_fronting_node = 83;
 	optional ListconfigsConfigsRecover recover = 84;
 	optional ListconfigsConfigsDangerousallowruneexec dangerous_allow_rune_exec = 85;
+	optional ListconfigsConfigsDangerousallowunrestrictedrune dangerous_allow_unrestricted_rune = 86;
 	reserved 23, 24, 65, 72, 73;
 	reserved "accept_htlc_tlv_types", "add_source", "disable_source", "experimental_offers", "experimental_onion_messages";
 }
@@ -3463,6 +3464,11 @@ message ListconfigsConfigsDaemon {
 message ListconfigsConfigsDangerousallowruneexec {
 	bool set = 1;
 	string source = 2;
+}
+
+message ListconfigsConfigsDangerousallowunrestrictedrune {
+	string source = 1;
+	bool value_bool = 2;
 }
 
 message ListconfigsConfigsDatabaseupgrade {

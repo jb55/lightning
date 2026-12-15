@@ -734,6 +734,29 @@
               }
             }
           },
+          "dangerous-allow-unrestricted-rune": {
+            "type": "object",
+            "added": "v26.12",
+            "additionalProperties": false,
+            "required": [
+              "value_bool",
+              "source"
+            ],
+            "properties": {
+              "value_bool": {
+                "type": "boolean",
+                "description": [
+                  "Field from config or cmdline."
+                ]
+              },
+              "source": {
+                "type": "string",
+                "description": [
+                  "Source of configuration setting."
+                ]
+              }
+            }
+          },
           "rgb": {
             "type": "object",
             "additionalProperties": false,

@@ -310,7 +310,7 @@ def test_showrunes(node_factory, old_hsmsecret):
     assert rune1 == {
         'rune': first_rune,
         'unique_id': '0',
-        'warning_unrestricted_rune': 'WARNING: This rune has no restrictions! Anyone who has access to this rune could drain funds from your node. Be careful when giving this to apps that you don\'t trust. Consider using the restrictions parameter to only allow access to specific rpc methods.'
+        'warning_unrestricted_rune': 'WARNING: This rune has no restrictions! Anyone who has access to this rune could drain funds from your node. Be careful when giving this to apps that you don\'t trust. Consider using the restrictions parameter to only allow access to specific rpc methods. Runes without restrictions are deprecated: they will be refused (e.g. over commando or clnrest) unless lightningd is started with --dangerous-allow-unrestricted-rune.'
     }
     showrunes = l1.rpc.showrunes()
     assert len(l1.rpc.showrunes()) == 1
@@ -1006,7 +1006,9 @@ def test_blacklistrune_out_of_range(node_factory):
 def test_checkrune_exec_gate(node_factory):
     """Runes can't authorize commands which execute programs unless the
     node was started with dangerous-allow-rune-exec"""
-    l1, l2 = node_factory.get_nodes(2, opts=[{}, {'dangerous-allow-rune-exec': None}])
+    l1, l2 = node_factory.get_nodes(2, opts=[{'dangerous-allow-unrestricted-rune': True},
+                                             {'dangerous-allow-unrestricted-rune': True,
+                                              'dangerous-allow-rune-exec': None}])
 
     for n in (l1, l2):
         n.rune_unrestricted = n.rpc.createrune()['rune']
@@ -1049,3 +1051,50 @@ def test_checkrune_exec_gate(node_factory):
     with pytest.raises(RpcError, match='Not a dynamic config option'):
         l1.rpc.setconfig('dangerous-allow-rune-exec')
 
+
+def test_checkrune_unrestricted_gate(node_factory):
+    """dangerous-allow-unrestricted-rune controls whether runes without
+    restrictions are accepted"""
+    # Until v27.09, allow-deprecated-apis keeps accepting them by default.
+    l1, l2, l3 = node_factory.get_nodes(3, opts=[{'allow-deprecated-apis': True},
+                                                 {'dangerous-allow-unrestricted-rune': False},
+                                                 {'dangerous-allow-unrestricted-rune': True}])
+
+    for n in (l1, l2, l3):
+        n.rune_unrestricted = n.rpc.createrune()
+        n.rune_restricted = n.rpc.createrune(restrictions=[['method=getinfo']])['rune']
+        # Restricted runes are not affected.
+        assert n.rpc.checkrune(nodeid=l1.info['id'], rune=n.rune_restricted,
+                               method='getinfo')['valid'] is True
+
+    # Explicitly refused.
+    with pytest.raises(RpcError, match='Not permitted: rune has no restrictions; restart lightningd with --dangerous-allow-unrestricted-rune or use a rune with restrictions') as exc_info:
+        l2.rpc.checkrune(nodeid=l1.info['id'], rune=l2.rune_unrestricted['rune'],
+                         method='getinfo')
+    assert exc_info.value.error['code'] == 0x5de
+    assert l2.rpc.listconfigs('dangerous-allow-unrestricted-rune')['configs']['dangerous-allow-unrestricted-rune']['value_bool'] is False
+
+    # Explicitly accepted, without complaint.
+    for _ in range(2):
+        assert l3.rpc.checkrune(nodeid=l1.info['id'], rune=l3.rune_unrestricted['rune'],
+                                method='getinfo')['valid'] is True
+    assert not l3.daemon.is_in_log('has no restrictions')
+    assert l3.rpc.listconfigs('dangerous-allow-unrestricted-rune')['configs']['dangerous-allow-unrestricted-rune']['value_bool'] is True
+
+    # By default, still accepted (deprecated), but we complain once per rune.
+    assert 'dangerous-allow-unrestricted-rune' not in l1.rpc.listconfigs()['configs']
+    for _ in range(3):
+        assert l1.rpc.checkrune(nodeid=l2.info['id'], rune=l1.rune_unrestricted['rune'],
+                                method='getinfo')['valid'] is True
+    uid = l1.rune_unrestricted['unique_id']
+    l1.daemon.wait_for_log(r'Rune with unique_id {} has no restrictions'.format(uid))
+    rune2 = l1.rpc.createrune()
+    assert l1.rpc.checkrune(nodeid=l2.info['id'], rune=rune2['rune'],
+                            method='getinfo')['valid'] is True
+    l1.daemon.wait_for_log(r'Rune with unique_id {} has no restrictions'.format(rune2['unique_id']))
+    logs = [l for l in l1.daemon.logs if 'Rune with unique_id {} has no restrictions'.format(uid) in l]
+    assert len(logs) == 1
+
+    # A rune can never turn this on for itself.
+    with pytest.raises(RpcError, match='Not a dynamic config option'):
+        l1.rpc.setconfig('dangerous-allow-unrestricted-rune', True)

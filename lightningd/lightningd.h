@@ -287,6 +287,11 @@ struct lightningd {
 	 * execute programs (e.g. `plugin start`)? */
 	bool rune_allow_exec;
 
+	/* --dangerous-allow-unrestricted-rune: NULL if not set (follow
+	 * deprecation schedule), otherwise whether to accept runes without
+	 * restrictions. */
+	bool *rune_allow_unrestricted;
+
 	/* Indexes used by all the wait infra */
 	struct indexes indexes[NUM_WAIT_SUBSYSTEM];
 

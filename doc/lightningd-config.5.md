@@ -93,6 +93,18 @@ Set this to allow such runes.  WARNING: anyone holding a rune which
 allows these commands can then run arbitrary code as this node's user.
 This cannot be changed with setconfig(7).
 
+* **dangerous-allow-unrestricted-rune**=*BOOL*
+
+  A rune without restrictions can call any command.  Set this to
+*false* to refuse such runes (e.g. presented over commando(7) or clnrest)
+now, or *true* to keep accepting them.  If unset, accepting them is a
+deprecated feature (`checkrune.unrestricted_rune`): they are accepted, with
+a warning in the logs, but from v27.03 they are refused if
+`allow-deprecated-apis` is *false*, and after v27.09 they are refused unless
+you use `i-promise-to-fix-broken-api-user`.  Local JSON-RPC callers (e.g. lightning-cli(1)) are not affected, and
+createrune(7) can still create unrestricted runes.  This cannot be
+changed with setconfig(7).
+
 ### Whitespace Handling
 
 Because it's a common error, we automatically trim whitespace from the

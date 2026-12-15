@@ -38,6 +38,8 @@ struct runes {
 	struct rune *master;
 	u64 next_unique_id;
 	BITMAP_DECLARE(blist_bitmap, MAX_BLACKLIST_NUM);
+	/* Unique ids of unrestricted runes we've already warned about */
+	u64 *unrestricted_warned;
 };
 
 enum invoice_field {
@@ -176,6 +178,7 @@ struct runes *runes_early_init(struct lightningd *ld)
 
 	runes->ld = ld;
 	runes->master = rune_new(runes, secret.data, ARRAY_SIZE(secret.data), NULL);
+	runes->unrestricted_warned = tal_arr(runes, u64, 0);
 
 	return runes;
 }
@@ -573,7 +576,7 @@ static struct command_result *reply_with_rune(struct command *cmd,
 	json_add_string(js, "unique_id", rune->unique_id);
 
 	if (tal_count(rune->restrs) <= 1) {
-		json_add_string(js, "warning_unrestricted_rune", "WARNING: This rune has no restrictions! Anyone who has access to this rune could drain funds from your node. Be careful when giving this to apps that you don't trust. Consider using the restrictions parameter to only allow access to specific rpc methods.");
+		json_add_string(js, "warning_unrestricted_rune", "WARNING: This rune has no restrictions! Anyone who has access to this rune could drain funds from your node. Be careful when giving this to apps that you don't trust. Consider using the restrictions parameter to only allow access to specific rpc methods. Runes without restrictions are deprecated: they will be refused (e.g. over commando or clnrest) unless lightningd is started with --dangerous-allow-unrestricted-rune.");
 	}
 	return command_success(cmd, js);
 }
@@ -1014,6 +1017,12 @@ static const char *canonical_method(const char *method)
 	return method;
 }
 
+/* A rune whose only restriction is its unique id can run any command. */
+static bool rune_is_unrestricted(const struct rune *rune)
+{
+	return tal_count(rune->restrs) <= 1;
+}
+
 /* Commands which let a rune holder run arbitrary programs on this node (or
  * get around rune checks entirely), so a rune can only authorize them if the
  * node operator passed --dangerous-allow-rune-exec. */
@@ -1035,6 +1044,48 @@ static bool is_exec_method(const char *method)
 			return true;
 	}
 	return false;
+}
+
+/* Returns an error string if we refuse a rune without restrictions. */
+static const char *refuse_unrestricted(struct command *cmd,
+				       struct runes *runes,
+				       const struct rune *rune)
+{
+	const bool *allow = cmd->ld->rune_allow_unrestricted;
+	u64 uid;
+
+	if (!rune_is_unrestricted(rune))
+		return NULL;
+
+	/* Operator decided explicitly, either way */
+	if (allow) {
+		if (*allow)
+			return NULL;
+		goto refuse;
+	}
+
+	if (!command_deprecated_in_ok(cmd, "unrestricted_rune",
+				      "v27.03", "v27.09"))
+		goto refuse;
+
+	/* Still allowed by default: nag, but once per rune per run. */
+	uid = rune_unique_id(rune);
+	for (size_t i = 0; i < tal_count(runes->unrestricted_warned); i++) {
+		if (runes->unrestricted_warned[i] == uid)
+			return NULL;
+	}
+	tal_arr_expand(&runes->unrestricted_warned, uid);
+	log_unusual(runes->ld->log,
+		    "Rune with unique_id %"PRIu64" has no restrictions:"
+		    " runes without restrictions will be refused in future"
+		    " unless --dangerous-allow-unrestricted-rune is set."
+		    " Consider using a rune with restrictions instead.",
+		    uid);
+	return NULL;
+
+refuse:
+	return "rune has no restrictions; restart lightningd with"
+		" --dangerous-allow-unrestricted-rune or use a rune with restrictions";
 }
 
 static struct command_result *json_checkrune(struct command *cmd,
@@ -1091,6 +1142,10 @@ static struct command_result *json_checkrune(struct command *cmd,
 			err = tal_strcat(tmpctx, "invoice parameter ", err + strlen("pinv"));
 		return command_fail(cmd, RUNE_NOT_PERMITTED, "Not permitted: %s", err);
 	}
+
+	err = refuse_unrestricted(cmd, cmd->ld->runes, ras->rune);
+	if (err)
+		return command_fail(cmd, RUNE_NOT_PERMITTED, "Not permitted: %s", err);
 
 	if (!cmd->ld->rune_allow_exec && is_exec_method(cinfo.method))
 		return command_fail(cmd, RUNE_NOT_PERMITTED,

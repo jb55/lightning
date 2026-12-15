@@ -11,7 +11,7 @@
     "",
     "See lightning-createrune(7) for the fields in the rune which are checked.",
     "",
-    "Whatever the rune's restrictions say, it never authorizes *method* `plugin`, `reckless` or `clnrest-register-path` (commands which can execute programs on this node) unless lightningd was started with `dangerous-allow-rune-exec`."
+    "Whatever the rune's restrictions say, it never authorizes *method* `plugin`, `reckless` or `clnrest-register-path` (commands which can execute programs on this node) unless lightningd was started with `dangerous-allow-rune-exec`. A rune without restrictions is refused if `dangerous-allow-unrestricted-rune` is false (accepting them otherwise is deprecated: see lightningd-config(5))."
   ],
   "request": {
     "required": [

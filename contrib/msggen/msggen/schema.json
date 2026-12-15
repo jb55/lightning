@@ -6930,7 +6930,7 @@
         "",
         "See lightning-createrune(7) for the fields in the rune which are checked.",
         "",
-        "Whatever the rune's restrictions say, it never authorizes *method* `plugin`, `reckless` or `clnrest-register-path` (commands which can execute programs on this node) unless lightningd was started with `dangerous-allow-rune-exec`."
+        "Whatever the rune's restrictions say, it never authorizes *method* `plugin`, `reckless` or `clnrest-register-path` (commands which can execute programs on this node) unless lightningd was started with `dangerous-allow-rune-exec`. A rune without restrictions is refused if `dangerous-allow-unrestricted-rune` is false (accepting them otherwise is deprecated: see lightningd-config(5))."
       ],
       "request": {
         "required": [
@@ -8557,7 +8557,7 @@
           "response": {
             "rune": "7cKJyALVY0_LLVV-AB9oetXjipOdyt0EhOuYrSS42fM9MA==",
             "unique_id": "0",
-            "warning_unrestricted_rune": "WARNING: This rune has no restrictions! Anyone who has access to this rune could drain funds from your node. Be careful when giving this to apps that you don't trust. Consider using the restrictions parameter to only allow access to specific rpc methods."
+            "warning_unrestricted_rune": "WARNING: This rune has no restrictions! Anyone who has access to this rune could drain funds from your node. Be careful when giving this to apps that you don't trust. Consider using the restrictions parameter to only allow access to specific rpc methods. Runes without restrictions are deprecated: they will be refused (e.g. over commando or clnrest) unless lightningd is started with --dangerous-allow-unrestricted-rune."
           }
         },
         {
@@ -21758,6 +21758,29 @@
                     "type": "boolean",
                     "description": [
                       "`true` if set in config or cmdline."
+                    ]
+                  },
+                  "source": {
+                    "type": "string",
+                    "description": [
+                      "Source of configuration setting."
+                    ]
+                  }
+                }
+              },
+              "dangerous-allow-unrestricted-rune": {
+                "type": "object",
+                "added": "v26.12",
+                "additionalProperties": false,
+                "required": [
+                  "value_bool",
+                  "source"
+                ],
+                "properties": {
+                  "value_bool": {
+                    "type": "boolean",
+                    "description": [
+                      "Field from config or cmdline."
                     ]
                   },
                   "source": {

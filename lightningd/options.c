@@ -1319,6 +1319,13 @@ static char *opt_set_db_upgrade(const char *arg, struct lightningd *ld)
 	return opt_set_bool_arg(arg, ld->db_upgrade_ok);
 }
 
+static char *opt_set_rune_allow_unrestricted(const char *arg,
+					     struct lightningd *ld)
+{
+	ld->rune_allow_unrestricted = tal(ld, bool);
+	return opt_set_bool_arg(arg, ld->rune_allow_unrestricted);
+}
+
 static char *opt_add_api_beg(const char *arg, struct lightningd *ld)
 {
 	tal_arr_expand(&ld->api_begs, arg);
@@ -1718,10 +1725,14 @@ static void register_opts(struct lightningd *ld)
 		       ld,
 		       "Set to true to allow database upgrades even on non-final releases (WARNING: you won't be able to downgrade!)");
 	/* Deliberately not OPT_DYNAMIC: a rune must never be able to
-	 * setconfig its way around this. */
+	 * setconfig its way around these. */
 	clnopt_noarg("--dangerous-allow-rune-exec", OPT_SHOWBOOL,
 		     opt_set_bool, &ld->rune_allow_exec,
 		     "Allow runes (e.g. via commando or clnrest) to call commands which execute programs, such as `plugin` (WARNING: anyone holding such a rune can run code as this node's user!)");
+	clnopt_witharg("--dangerous-allow-unrestricted-rune", OPT_SHOWBOOL,
+		       opt_set_rune_allow_unrestricted, NULL,
+		       ld,
+		       "Set to true to accept runes without restrictions (e.g. via commando or clnrest), false to refuse them (default: accepted, but deprecated)");
 	clnopt_witharg("--i-promise-to-fix-broken-api-user",
 		       OPT_EARLY|OPT_MULTI,
 		       opt_add_api_beg, NULL,
@@ -1996,6 +2007,7 @@ bool is_known_opt_cb_arg(char *(*cb_arg)(const char *, void *))
 		|| cb_arg == (void *)opt_add_announce_addr
 		|| cb_arg == (void *)opt_subdaemon
 		|| cb_arg == (void *)opt_set_db_upgrade
+		|| cb_arg == (void *)opt_set_rune_allow_unrestricted
 		|| cb_arg == (void *)arg_log_to_file
 		|| cb_arg == (void *)opt_add_accept_htlc_tlv
 		|| cb_arg == (void *)opt_set_hsm_secret
