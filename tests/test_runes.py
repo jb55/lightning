@@ -366,7 +366,7 @@ def test_showrunes(node_factory, old_hsmsecret):
 
 
 def test_blacklistrune(node_factory):
-    l1 = node_factory.get_node()
+    l1 = node_factory.get_node(options={'dangerous-allow-unrestricted-rune': True})
 
     rune0 = l1.rpc.createrune()
     assert rune0['unique_id'] == '0'
@@ -495,7 +495,7 @@ def test_badrune(node_factory):
 
 
 def test_checkrune(node_factory):
-    l1 = node_factory.get_node()
+    l1 = node_factory.get_node(options={'dangerous-allow-unrestricted-rune': True})
     rune1 = l1.rpc.createrune()
     rune2 = l1.rpc.createrune(restrictions="readonly")
 

@@ -141,8 +141,10 @@ def start_node_with_clnrest(node_factory, plugin=None, protocol='https'):
     - the certificate authority path used for the self-signed certificates."""
     rest_port = str(node_factory.get_unused_port())
     rest_certs = node_factory.directory + '/clnrest-certs'
+    # Many of these tests use runes without restrictions for convenience.
     options = {'clnrest-port': rest_port, 'clnrest-certs': rest_certs,
-               'clnrest-protocol': protocol}
+               'clnrest-protocol': protocol,
+               'dangerous-allow-unrestricted-rune': True}
     if plugin is not None:
         options['plugin'] = plugin
     l1 = node_factory.get_node(options=options)

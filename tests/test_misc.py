@@ -1240,7 +1240,8 @@ def test_cli_multiline_help(node_factory):
 
 def test_cli_commando(node_factory):
     l1, l2 = node_factory.line_graph(2, fundchannel=False,
-                                     opts={'log-level': 'io'})
+                                     opts={'log-level': 'io',
+                                           'dangerous-allow-unrestricted-rune': True})
     rune = l2.rpc.createrune()['rune']
 
     # Invalid peer id.
